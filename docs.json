@@ -48,7 +48,7 @@
           {
             "group": "Extras",
             "icon": "sparkles",
-            "pages": ["extras/mcp"]
+            "pages": ["extras/ia"]
           }
         ]
       },
@@ -76,11 +76,6 @@
           "anchor": "LLMs.txt",
           "href": "/llms.txt",
           "icon": "bot"
-        },
-        {
-          "anchor": "MCP",
-          "href": "/extras/mcp",
-          "icon": "plug"
         },
         {
           "anchor": "Dashboard",
@@ -114,7 +109,6 @@
       "chatgpt",
       "claude",
       "perplexity",
-      "mcp",
       "cursor",
       "vscode"
     ]
