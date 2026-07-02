@@ -12,20 +12,23 @@
 - Use the Mintlify MCP server, `https://mcp.mintlify.com`, to edit content and settings via MCP
 - Use the Mintlify docs MCP server, `https://www.mintlify.com/docs/mcp`, to query information about using Mintlify via MCP
 
+Este é o site de documentação da **API do Pixzy** (pagamentos e saques via PIX).
+
 ## Terminology
 
-{/* Add product-specific terms and preferred usage */}
-{/* Example: Use "workspace" not "project", "member" not "user" */}
+- Idioma: **português (PT-BR)**, com acentuação correta.
+- Use "transação" (não "cobrança") e "saque" (não "retirada").
+- Valores monetários são sempre em **centavos** (R$ 10,00 = `1000`).
+- Base URL da API: `https://app.pixzypay.com/api`.
 
 ## Style preferences
 
-{/* Add any project-specific style rules below */}
-
-- Use active voice and second person ("you")
-- Keep sentences concise — one idea per sentence
-- Use sentence case for headings
-- Bold for UI elements: Click **Settings**
-- Code formatting for file names, commands, paths, and code references
+- Escreva em português, voz ativa e segunda pessoa ("você").
+- Frases concisas — uma ideia por frase.
+- Títulos em caixa de sentença (sentence case).
+- Negrito para elementos de UI: Clique em **Configurações**.
+- Formatação de código para nomes de arquivo, comandos, caminhos e campos da API.
+- Cor primária da marca: `#0C56E9` (azul Pixzy).
 
 ## Content boundaries
 
