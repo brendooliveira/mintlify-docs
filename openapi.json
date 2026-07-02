@@ -1,0 +1,439 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pixzy API",
+    "version": "1.0.0",
+    "description": "API do Pixzy para processar pagamentos e saques via PIX de forma automatizada. Todos os valores monetários são representados em centavos (R$ 10,00 = 1000)."
+  },
+  "servers": [
+    {
+      "url": "https://app.pixzypay.com/api",
+      "description": "Produção"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/account": {
+      "get": {
+        "operationId": "getAccount",
+        "summary": "Minha Conta",
+        "description": "Retorna os dados básicos da conta autenticada e o saldo atual disponível.",
+        "tags": ["Conta"],
+        "responses": {
+          "200": {
+            "description": "Dados da conta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Nome do titular da conta.",
+                      "example": "João Silva"
+                    },
+                    "balance": {
+                      "type": "integer",
+                      "description": "Saldo disponível em centavos.",
+                      "example": 15000
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/transactions": {
+      "post": {
+        "operationId": "createTransaction",
+        "summary": "Criar Transação",
+        "description": "Cria uma nova cobrança PIX dinâmica. O pagamento é processado instantaneamente e você pode receber notificações via webhook.",
+        "tags": ["Transações"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateTransactionRequest" },
+              "example": {
+                "amount": 1000,
+                "client_name": "João Silva",
+                "client_email": "joao@email.com",
+                "client_doc": "123.456.789-00",
+                "client_phone": "(11) 99999-9999",
+                "webhook_url": "https://api.loja.com/pix",
+                "metadata": { "pedido_id": "ABC-123" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transação criada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "success" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "UUID da transação.",
+                          "example": "019c7547-0433-7363-b8d8-704680370307"
+                        },
+                        "br_code": {
+                          "type": "string",
+                          "description": "Código PIX copia e cola (BR Code).",
+                          "example": "00020126580014BR.GOV.BCB.PIX..."
+                        },
+                        "amount": { "type": "integer", "example": 1000 },
+                        "status": {
+                          "type": "string",
+                          "example": "pending"
+                        },
+                        "metadata": {
+                          "type": "object",
+                          "additionalProperties": true,
+                          "nullable": true,
+                          "example": { "pedido_id": "ABC-123" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationTransaction" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": { "$ref": "#/components/responses/GatewayUnavailable" }
+        }
+      }
+    },
+    "/transactions/{id}": {
+      "get": {
+        "operationId": "getTransaction",
+        "summary": "Consultar Transação",
+        "description": "Recupera os detalhes de uma transação específica. Aceita tanto o UUID da transação quanto um external_id.",
+        "tags": ["Transações"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID da transação ou external_id associado.",
+            "schema": { "type": "string" },
+            "example": "019c7547-0433-7363-b8d8-704680370307"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalhes da transação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "success" },
+                    "data": { "$ref": "#/components/schemas/Transaction" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/withdrawals": {
+      "post": {
+        "operationId": "createWithdrawal",
+        "summary": "Criar Saque",
+        "description": "Solicita um saque via PIX. O valor é deduzido do saldo disponível e enviado para a chave PIX informada.",
+        "tags": ["Saques"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateWithdrawalRequest" },
+              "example": {
+                "amount": 5000,
+                "pix_key": "123.456.789-00",
+                "pix_key_type": "cpf",
+                "webhook_url": "https://api.loja.com/saque"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Saque solicitado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Saque solicitado com sucesso."
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "example": "019c7549-a1b2-73f1-9c4e-8a2b3c4d5e6f"
+                        },
+                        "amount": { "type": "integer", "example": 5000 },
+                        "status": { "type": "string", "example": "pending" },
+                        "pix_key_type": { "type": "string", "example": "cpf" },
+                        "pix_key": { "type": "string", "example": "123.456.789-00" },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "example": "2025-01-15T14:30:00.000000Z"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationWithdrawal" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": { "$ref": "#/components/responses/GatewayUnavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Bearer Token gerado em Configurações > Tokens de API."
+      }
+    },
+    "schemas": {
+      "GenericError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Mensagem de erro."
+          }
+        }
+      },
+      "CreateTransactionRequest": {
+        "type": "object",
+        "required": ["amount", "client_name", "client_email", "client_doc"],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 500,
+            "description": "Valor em centavos (mínimo: 500 = R$ 5,00).",
+            "example": 1000
+          },
+          "client_name": {
+            "type": "string",
+            "description": "Nome completo do pagador.",
+            "example": "João Silva"
+          },
+          "client_email": {
+            "type": "string",
+            "format": "email",
+            "description": "E-mail válido do pagador.",
+            "example": "joao@email.com"
+          },
+          "client_doc": {
+            "type": "string",
+            "description": "CPF ou CNPJ (apenas números ou formatado).",
+            "example": "123.456.789-00"
+          },
+          "client_phone": {
+            "type": "string",
+            "description": "Telefone do pagador.",
+            "example": "(11) 99999-9999"
+          },
+          "webhook_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL para receber notificações de status."
+          },
+          "ip": {
+            "type": "string",
+            "description": "IP do cliente. Se não enviado, é capturado automaticamente."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Objeto JSON com dados extras (máximo 20 chaves)."
+          },
+          "utms": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Objeto com parâmetros UTM de rastreamento."
+          }
+        }
+      },
+      "CreateWithdrawalRequest": {
+        "type": "object",
+        "required": ["amount", "pix_key", "pix_key_type"],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1000,
+            "description": "Valor em centavos (mínimo: 1000 = R$ 10,00).",
+            "example": 5000
+          },
+          "pix_key": {
+            "type": "string",
+            "description": "Chave PIX de destino.",
+            "example": "123.456.789-00"
+          },
+          "pix_key_type": {
+            "type": "string",
+            "enum": ["cpf", "cnpj", "email", "phone", "random"],
+            "description": "Tipo da chave PIX.",
+            "example": "cpf"
+          },
+          "webhook_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL para receber a notificação do saque."
+          }
+        }
+      },
+      "Transaction": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "019c7547-0433-7363-b8d8-704680370307" },
+          "amount": { "type": "integer", "example": 1000 },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "paid", "expired", "failed"],
+            "example": "paid"
+          },
+          "client_name": { "type": "string", "example": "João Silva" },
+          "client_email": { "type": "string", "example": "joao@email.com" },
+          "client_doc": { "type": "string", "example": "123.456.789-00" },
+          "client_phone": { "type": "string", "example": "11999999999" },
+          "created_at": { "type": "string", "format": "date-time", "example": "2025-01-15T10:00:00.000000Z" },
+          "updated_at": { "type": "string", "format": "date-time", "example": "2025-01-15T10:01:30.000000Z" },
+          "metadata": { "type": "object", "additionalProperties": true, "nullable": true },
+          "br_code": { "type": "string", "example": "00020126580014BR.GOV.BCB.PIX..." },
+          "qr_code": { "type": "string", "description": "Imagem do QR Code em base64.", "example": "base64_encoded_qr_code_image..." }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Token ausente ou inválido.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/GenericError" },
+            "example": { "error": "Unauthenticated" }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Conta inativa ou sem permissão.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/GenericError" },
+            "example": { "error": "Account not active" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Recurso não encontrado.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/GenericError" },
+            "example": { "error": "Not found" }
+          }
+        }
+      },
+      "ValidationTransaction": {
+        "description": "Campos obrigatórios faltando ou inválidos (transações).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "errors": { "type": "string" }
+              }
+            },
+            "example": { "errors": "O campo amount é obrigatório." }
+          }
+        }
+      },
+      "ValidationWithdrawal": {
+        "description": "Campos obrigatórios faltando ou inválidos (saques).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "errors": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  }
+                }
+              }
+            },
+            "example": {
+              "errors": {
+                "amount": ["O campo amount é obrigatório."],
+                "pix_key": ["O campo pix_key é obrigatório."]
+              }
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Muitas requisições. Aguarde o tempo indicado no header Retry-After.",
+        "headers": {
+          "Retry-After": {
+            "description": "Segundos até poder tentar novamente.",
+            "schema": { "type": "integer" }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/GenericError" },
+            "example": { "error": "Too Many Requests" }
+          }
+        }
+      },
+      "GatewayUnavailable": {
+        "description": "Gateway de pagamento temporariamente indisponível.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/GenericError" },
+            "example": { "error": "Service unavailable" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,53 +1,110 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "theme": "almond",
+  "name": "Pixzy",
+  "description": "Documentação oficial da API do Pixzy — pagamentos e saques via PIX de forma automatizada.",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#0C56E9",
+    "light": "#4D82F5",
+    "dark": "#0A47C2"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "/favicon.png",
+  "fonts": {
+    "heading": {
+      "family": "Space Grotesk"
+    },
+    "body": {
+      "family": "Inter"
+    }
+  },
+  "icons": {
+    "library": "lucide"
+  },
+  "api": {
+    "openapi": "openapi.json",
+    "playground": {
+      "display": "interactive"
+    },
+    "examples": {
+      "languages": ["curl", "javascript", "python", "php", "go", "ruby"]
+    }
+  },
   "navigation": {
-    "pages": [
+    "tabs": [
       {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
+        "tab": "Documentação",
+        "icon": "book-open",
+        "groups": [
+          {
+            "group": "Começando",
+            "icon": "rocket",
+            "pages": ["index", "autenticacao", "codigos-de-erro", "rate-limiting"]
+          },
+          {
+            "group": "Webhooks",
+            "icon": "webhook",
+            "pages": ["webhooks/transacao", "webhooks/saque", "webhooks/integracao"]
+          },
+          {
+            "group": "Extras",
+            "icon": "sparkles",
+            "pages": ["extras/mcp"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "icon": "code",
+        "groups": [
+          {
+            "group": "Endpoints",
+            "icon": "route",
+            "openapi": "openapi.json",
+            "pages": [
+              "endpoints/minha-conta",
+              "endpoints/criar-transacao",
+              "endpoints/consultar-transacao",
+              "endpoints/criar-saque"
+            ]
+          }
         ]
       }
     ],
     "global": {
       "anchors": [
         {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
+          "anchor": "LLMs.txt",
+          "href": "/llms.txt",
+          "icon": "bot"
         },
         {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
+          "anchor": "MCP",
+          "href": "/extras/mcp",
+          "icon": "plug"
+        },
+        {
+          "anchor": "Dashboard",
+          "href": "https://app.pixzypay.com",
+          "icon": "gauge"
         }
       ]
     }
   },
   "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "light": "/logo/litghmode_logo.png",
+    "dark": "/logo/darkmode_logo.png"
   },
   "navbar": {
     "links": [
       {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
+        "label": "Suporte",
+        "href": "mailto:pixzyltda@gmail.com"
       }
     ],
     "primary": {
       "type": "button",
       "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "href": "https://app.pixzypay.com"
     }
   },
   "contextual": {
@@ -64,9 +121,7 @@
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "website": "https://pixzypay.com"
     }
   }
 }
