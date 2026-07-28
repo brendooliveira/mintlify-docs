@@ -69,7 +69,11 @@
                 "client_doc": "123.456.789-00",
                 "client_phone": "(11) 99999-9999",
                 "webhook_url": "https://api.loja.com/pix",
-                "metadata": { "pedido_id": "ABC-123" }
+                "metadata": { "pedido_id": "ABC-123" },
+                "items": [
+                  { "name": "Curso de Marketing", "price": 700, "quantity": 1 },
+                  { "name": "Ebook Bônus", "price": 300, "quantity": 1 }
+                ]
               }
             }
           }
@@ -290,6 +294,37 @@
             "type": "object",
             "additionalProperties": true,
             "description": "Objeto com parâmetros UTM de rastreamento."
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 50,
+            "description": "Itens que compõem o pedido (máximo 50), para descrever o que está sendo vendido. Campo opcional e retrocompatível: requisições sem items continuam funcionando como antes. Os itens são puramente descritivos — não criam produtos na plataforma. O valor cobrado é sempre o amount da transação; a soma dos itens não altera a cobrança. Recomendamos que a soma de price × quantity seja igual ao amount.",
+            "items": {
+              "type": "object",
+              "required": ["name", "price"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 255,
+                  "description": "Nome do produto/item.",
+                  "example": "Curso de Marketing"
+                },
+                "price": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Preço unitário em centavos.",
+                  "example": 700
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000,
+                  "default": 1,
+                  "description": "Quantidade do item (padrão: 1).",
+                  "example": 1
+                }
+              }
+            }
           }
         }
       },
@@ -338,6 +373,35 @@
           "created_at": { "type": "string", "format": "date-time", "example": "2025-01-15T10:00:00.000000Z" },
           "updated_at": { "type": "string", "format": "date-time", "example": "2025-01-15T10:01:30.000000Z" },
           "metadata": { "type": "object", "additionalProperties": true, "nullable": true },
+          "items": {
+            "type": "array",
+            "description": "Itens do pedido informados na criação da transação. Sempre presente — retorna um array vazio quando a transação foi criada sem itens.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Nome do produto/item.",
+                  "example": "Curso de Marketing"
+                },
+                "price": {
+                  "type": "integer",
+                  "description": "Preço unitário em centavos.",
+                  "example": 700
+                },
+                "quantity": {
+                  "type": "integer",
+                  "description": "Quantidade do item.",
+                  "example": 1
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Tipo do item. Atualmente sempre `main`.",
+                  "example": "main"
+                }
+              }
+            }
+          },
           "br_code": { "type": "string", "example": "00020126580014BR.GOV.BCB.PIX..." },
           "qr_code": { "type": "string", "description": "Imagem do QR Code em base64.", "example": "base64_encoded_qr_code_image..." }
         }
