@@ -1,0 +1,144 @@
+---
+title: "Verificar a assinatura"
+description: "Confirme que o webhook veio da Pixzy e não foi alterado no caminho."
+---
+
+Qualquer pessoa que descubra a URL do seu endpoint pode enviar uma requisição falsa para ela. Por isso todo webhook vem assinado no cabeçalho `Pixzy-Signature`. Confira a assinatura antes de confiar no corpo.
+
+```bash
+Pixzy-Signature: t=1763487131,v1=5f2b9c0e8a1d4b7f3c6e9a2d5b8f1c4e7a0d3b6f9c2e5a8d1b4f7c0e3a6d9b2f
+```
+
+- `t`: quando o envio foi assinado, em segundos Unix.
+- `v1`: HMAC-SHA256, em hexadecimal, de `<t>.<corpo>`, usando o segredo do endpoint como chave.
+
+## Onde está o segredo
+
+Em **Desenvolvedores → Webhooks**, abra o endpoint e clique no ícone de olho ao lado do segredo `whsec_...`. Cada endpoint tem o seu.
+
+## Como verificar
+
+<Steps>
+  <Step title="Leia o corpo cru">
+    Use o corpo exatamente como chegou, antes de converter o JSON. Converter e serializar de novo muda espaços e a ordem das chaves e quebra a assinatura.
+  </Step>
+  <Step title="Separe t e v1">
+    Divida o cabeçalho por `,` e cada parte por `=`.
+  </Step>
+  <Step title="Calcule o HMAC">
+    Calcule `HMAC-SHA256(segredo, t + "." + corpo)` em hexadecimal.
+  </Step>
+  <Step title="Compare com segurança">
+    Compare com `v1` usando uma comparação de tempo constante.
+  </Step>
+  <Step title="Recuse assinaturas antigas">
+    Recuse se `t` tiver mais de 5 minutos. Isso impede que alguém reenvie um webhook capturado.
+  </Step>
+</Steps>
+
+<CodeGroup>
+
+```javascript Node.js (Express)
+import crypto from "node:crypto";
+import express from "express";
+
+const app = express();
+const TOLERANCE_SECONDS = 300;
+
+app.post(
+  "/webhooks/pixzy",
+  express.raw({ type: "application/json" }),
+  (req, res) => {
+    const header = req.get("Pixzy-Signature") ?? "";
+    const parts = Object.fromEntries(header.split(",").map((part) => part.split("=")));
+    const body = req.body.toString("utf8");
+
+    const expected = crypto
+      .createHmac("sha256", process.env.PIXZY_WEBHOOK_SECRET)
+      .update(`${parts.t}.${body}`)
+      .digest("hex");
+
+    const valid =
+      parts.v1?.length === expected.length &&
+      crypto.timingSafeEqual(Buffer.from(parts.v1), Buffer.from(expected));
+    const recent = Math.abs(Date.now() / 1000 - Number(parts.t)) <= TOLERANCE_SECONDS;
+
+    if (!valid || !recent) {
+      return res.status(400).send("Assinatura inválida");
+    }
+
+    const event = JSON.parse(body);
+
+    if (event.type === "charge.paid") {
+      // libere o pedido de event.data.object.metadata.order_id
+    }
+
+    res.sendStatus(200);
+  },
+);
+```
+
+```php PHP (Laravel)
+use Illuminate\Http\Request;
+
+Route::post('/webhooks/pixzy', function (Request $request) {
+    $body = $request->getContent();
+    parse_str(str_replace(',', '&', (string) $request->header('Pixzy-Signature')), $parts);
+
+    $timestamp = (int) ($parts['t'] ?? 0);
+    $expected = hash_hmac('sha256', "{$timestamp}.{$body}", config('services.pixzy.webhook_secret'));
+
+    if (! hash_equals($expected, (string) ($parts['v1'] ?? '')) || abs(time() - $timestamp) > 300) {
+        abort(400, 'Assinatura inválida');
+    }
+
+    $event = json_decode($body, true);
+
+    if ($event['type'] === 'charge.paid') {
+        // libere o pedido de $event['data']['object']['metadata']['order_id']
+    }
+
+    return response()->noContent();
+});
+```
+
+```python Python (Flask)
+import hashlib, hmac, os, time
+from flask import Flask, abort, request
+
+app = Flask(__name__)
+TOLERANCE_SECONDS = 300
+
+@app.post("/webhooks/pixzy")
+def pixzy_webhook():
+    body = request.get_data(as_text=True)
+    parts = dict(part.split("=", 1) for part in request.headers.get("Pixzy-Signature", "").split(","))
+
+    expected = hmac.new(
+        os.environ["PIXZY_WEBHOOK_SECRET"].encode(),
+        f"{parts.get('t')}.{body}".encode(),
+        hashlib.sha256,
+    ).hexdigest()
+
+    if not hmac.compare_digest(expected, parts.get("v1", "")):
+        abort(400)
+    if abs(time.time() - int(parts.get("t", 0))) > TOLERANCE_SECONDS:
+        abort(400)
+
+    event = request.get_json()
+
+    if event["type"] == "charge.paid":
+        pass  # libere o pedido de event["data"]["object"]["metadata"]["order_id"]
+
+    return "", 200
+```
+
+</CodeGroup>
+
+## Trocar o segredo
+
+Se o segredo vazar, abra o endpoint e clique em **Trocar segredo**. O segredo antigo para de valer na hora: os próximos envios, inclusive as novas tentativas, já saem assinados com o novo. Atualize o seu servidor logo em seguida.
+
+<Tip>
+  Para testar a verificação, clique em **Enviar teste** no endpoint. O evento `test.ping` é assinado como os outros.
+</Tip>

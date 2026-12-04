@@ -1,0 +1,143 @@
+---
+title: "Migrar da v1"
+description: "O que mudou da API v1 para a v2 e como adaptar a sua integração."
+---
+
+A v2 reorganiza a API em torno de **cobranças**, com webhooks assinados e configurados no painel, e passa a ter um domínio próprio: `api.pixzypay.com`. Esta página lista o que muda para quem integrou a v1.
+
+<Warning>
+  A API v1 (`app.pixzypay.com/api`) será **descontinuada**. Migre a sua integração para a v2 o quanto antes. Novas funcionalidades só chegam na v2.
+</Warning>
+
+## Resumo
+
+| Assunto | v1 | v2 |
+| --- | --- | --- |
+| Base URL | `https://app.pixzypay.com/api` | `https://api.pixzypay.com/v1` |
+| Recurso | Transação (`/transactions`) | Cobrança (`/charges`) |
+| Chave | Token em **Configurações → Tokens de API** | Chave `pzk_live_...` em **Desenvolvedores → Chaves de API** |
+| Forma de pagamento | Implícita | Campo `method` obrigatório (`"pix"`) |
+| Duplicidade | Sem `Idempotency-Key` | Cabeçalho `Idempotency-Key` obrigatório |
+| Pix copia e cola | `br_code` | `pix.copy_paste` |
+| Itens | Opcionais | `items` obrigatório, somando o `amount` |
+| Webhook | `webhook_url` em cada transação | Endpoints cadastrados no painel, com eventos escolhidos |
+| Assinatura do webhook | Não documentada | `Pixzy-Signature` com HMAC-SHA256 |
+| Erros | `error` em texto ou `errors` em dois formatos | Sempre `{"error": {"code", "message"}}` |
+| Saques | `POST /withdrawals` | Pelo painel. Não há endpoint de saque na v2 |
+| Saldo | `GET /account` | Pelo painel. Não há endpoint de conta na v2 |
+
+## Criar cobrança
+
+<CodeGroup>
+
+```bash v1
+curl -X POST https://app.pixzypay.com/api/transactions \
+  -H "Authorization: Bearer seu_token" \
+  -d '{ "amount": 9700, "webhook_url": "https://minhaloja.com.br/webhook", ... }'
+```
+
+```bash v2
+curl -X POST https://api.pixzypay.com/v1/charges \
+  -H "Authorization: Bearer pzk_live_..." \
+  -H "Idempotency-Key: pedido-1042" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "method": "pix",
+    "amount": 9700,
+    "description": "Curso de Fotografia",
+    "customer": { "name": "Maria Souza", "email": "maria@exemplo.com.br", "document": "12345678909", "phone": "11987654321" },
+    "items": [{ "title": "Curso de Fotografia", "quantity": 1, "unit_amount": 9700 }],
+    "metadata": { "order_id": "1042" }
+  }'
+```
+
+</CodeGroup>
+
+O que mudou no corpo:
+
+- Envie `method: "pix"` e o cabeçalho `Idempotency-Key`.
+- Os dados do comprador ficam em `customer` (`name`, `email`, `document`, `phone`). CPF ou CNPJ e telefone são obrigatórios.
+- `items` é obrigatório. Cada item tem `title` (ou `product_id`), `quantity` e `unit_amount`, e a soma precisa bater com `amount`.
+- Não envie mais `webhook_url`: [cadastre um endpoint](/webhooks/visao-geral) no painel.
+- O seu ID do pedido vai em `metadata`, que volta na API e nos webhooks.
+- IP, user agent e UTMs do comprador vão em `customer.ip`, `customer.user_agent` e `tracking`. Veja [Origem da venda](/guias/rastreamento).
+
+## Consultar cobrança
+
+`GET /transactions/{id}` vira [`GET /charges/{id}`](/api-reference/cobrancas/consultar). Na v2 a consulta é só pelo ID da cobrança. Para achar uma cobrança pelo seu ID de pedido, guarde o `id` devolvido na criação ou use `metadata.order_id` nos webhooks.
+
+## Webhooks
+
+| v1 | v2 |
+| --- | --- |
+| `paid` | `charge.paid` |
+| `expired` | `charge.expired` |
+| `failed` | Sem evento. Consulte o `status` da cobrança |
+| `transaction_created` (integração) | `charge.created` |
+| `transaction_cancelled` (integração) | Sem evento equivalente. Para Pix vencido, use `charge.expired` |
+| Saque `approved` e `rejected` | Sem evento na v2 |
+
+O corpo também mudou. Na v1 vinha `{"event": "paid", "transaction": {...}}`. Na v2 vem um envelope com a cobrança completa:
+
+```json
+{
+  "id": "01a1ec35-6857-7d12-8baa-f24c2c508f2c",
+  "type": "charge.paid",
+  "created_at": "2026-11-18T17:32:11+00:00",
+  "data": { "object": { "id": "01a1e91a-6eb3-771a-9d6a-dc12be47173f", "object": "charge", "status": "paid" } }
+}
+```
+
+Leia o tipo em `type` (ou no cabeçalho `Pixzy-Event`) e a cobrança em `data.object`. Antes de confiar no corpo, [verifique a assinatura](/webhooks/assinatura).
+
+## Campos da cobrança
+
+| v1 (`transaction`) | v2 (`charge`) |
+| --- | --- |
+| `id` (número) | `id` (UUID) |
+| `amount` | `amount` |
+| `tax` | `fee` |
+| `net_amount` | `net_amount` |
+| `br_code` | `pix.copy_paste` |
+| `sale_origin` | `origin` (`api`, `checkout` ou `panel`) |
+| `ip_address` | `customer.ip` |
+| `client_name`, `client_email` | `customer.name`, `customer.email` |
+| `items[].name`, `items[].price` | `items[].title`, `items[].unit_amount` |
+| `utms` | `tracking` |
+| `metadata` | `metadata` |
+
+## Erros
+
+Todo erro agora tem o mesmo formato, com um `code` estável:
+
+```json
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "Informe o título do item ou um produto.",
+    "fields": { "items.0.title": ["Informe o título do item ou um produto."] }
+  }
+}
+```
+
+Troque a leitura de `error` e `errors` pela leitura de `error.code`. Veja todos os códigos em [Erros](/codigos-de-erro).
+
+## Checklist
+
+<Steps>
+  <Step title="Crie uma chave nova">
+    Em **Desenvolvedores → Chaves de API**. Os tokens da v1 não funcionam na v2.
+  </Step>
+  <Step title="Cadastre o endpoint de webhook">
+    Em **Desenvolvedores → Webhooks**, com os eventos que você usa. Guarde o segredo `whsec_...`.
+  </Step>
+  <Step title="Atualize a criação de cobranças">
+    Nova URL, `method`, `Idempotency-Key`, `customer`, `items` e `metadata`.
+  </Step>
+  <Step title="Atualize o recebimento de webhooks">
+    Verifique `Pixzy-Signature`, leia `type` e `data.object` e descarte `id` repetidos.
+  </Step>
+  <Step title="Teste">
+    Use **Enviar teste** no endpoint e crie uma cobrança de valor baixo, como R$ 1,00.
+  </Step>
+</Steps>

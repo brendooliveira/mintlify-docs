@@ -1,52 +1,62 @@
 ---
-title: "Códigos de Erro"
-description: "Como a API sinaliza sucesso e falha usando códigos HTTP padrão."
+title: "Erros"
+description: "Todos os erros chegam no mesmo formato, com um código estável e uma mensagem em português."
 ---
 
-A API responde com códigos HTTP padrão. Um `2xx` confirma sucesso, um `4xx` aponta um problema na sua requisição e um `5xx` indica uma falha do nosso lado.
+A API usa os códigos HTTP padrão: `2xx` é sucesso, `4xx` é um problema na requisição e `5xx` é uma falha do nosso lado ou do provedor de pagamentos.
 
-| Código | Status | O que significa |
-| --- | --- | --- |
-| `200` | Sucesso | Requisição processada com sucesso |
-| `201` | Criado | Recurso criado com sucesso |
-| `401` | Não autorizado | Token ausente ou inválido |
-| `403` | Proibido | Conta inativa ou sem permissão |
-| `404` | Não encontrado | Recurso não existe |
-| `422` | Validação falhou | Campos obrigatórios faltando ou inválidos |
-| `429` | Rate limit | Muitas requisições — aguarde e tente de novo |
-| `500` | Erro interno | Falha no servidor — fale com o suporte |
-| `503` | Indisponível | Gateway de pagamento temporariamente fora |
+## Formato
 
-## Formato de erro
+Todo erro tem o mesmo formato. Trate o `code` no seu código; a `message` é em português e serve para pessoas.
 
-<CodeGroup>
-
-```json Erro genérico
-// 403, 404, 500, 503
+```json
 {
-  "error": "Account not active"
-}
-```
-
-```json Validação (Transações)
-// 422 — Transações
-{
-  "errors": "O campo amount é obrigatório."
-}
-```
-
-```json Validação (Saques)
-// 422 — Saques
-{
-  "errors": {
-    "amount": ["O campo amount é obrigatório."],
-    "pix_key": ["O campo pix_key é obrigatório."]
+  "error": {
+    "code": "charge_rejected",
+    "message": "O valor passa do seu limite por venda (R$ 5.000,00)."
   }
 }
 ```
 
-</CodeGroup>
+Nos erros de validação, `fields` traz as mensagens de cada campo:
 
-<Warning>
-  O `422` chega em **dois formatos**: uma **string** em transações e um **objeto com listas por campo** em saques. Trate os dois ao ler o campo `errors`.
-</Warning>
+```json 422 validation_failed
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "Informe o título do item ou um produto.",
+    "fields": {
+      "items.0.title": ["Informe o título do item ou um produto."],
+      "customer.document": ["Informe um CPF ou CNPJ válido."]
+    }
+  }
+}
+```
+
+## Códigos
+
+| HTTP | `code` | O que significa | O que fazer |
+| --- | --- | --- | --- |
+| `401` | `unauthenticated` | Chave ausente, inválida ou revogada | Confira o cabeçalho `Authorization` |
+| `404` | `not_found` | O recurso não existe ou é de outra conta | Confira o ID |
+| `405` | `method_not_allowed` | Método HTTP não aceito nesta rota | Confira o método |
+| `409` | `idempotency_conflict` | A `Idempotency-Key` já foi usada com outros dados | Use uma chave nova para o pedido novo |
+| `422` | `validation_failed` | Campo faltando ou inválido | Corrija os campos em `fields` |
+| `422` | `charge_rejected` | A cobrança foi recusada pelas regras da conta | Leia a `message` |
+| `429` | `rate_limited` | Mais de 120 requisições por minuto | Espere o `Retry-After` |
+| `503` | `provider_unavailable` | O provedor de pagamentos não respondeu | Repita com a mesma `Idempotency-Key` |
+
+## Por que uma cobrança é recusada
+
+O `charge_rejected` acontece quando os dados estão certos, mas a cobrança não pode ser criada. Os motivos mais comuns:
+
+- a conta ainda não está liberada para receber pagamentos;
+- o valor passa do limite por venda da conta;
+- o valor é menor que a taxa da venda;
+- o provedor de pagamentos recusou a cobrança.
+
+A `message` diz qual foi o motivo. Se não souber resolver, fale com o suporte.
+
+<Note>
+  As mensagens podem mudar de texto. Para decidir o que fazer, use sempre o `code` e o status HTTP.
+</Note>

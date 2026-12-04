@@ -1,0 +1,38 @@
+---
+title: "Idempotência"
+description: "Repita a criação de uma cobrança com segurança usando o cabeçalho Idempotency-Key."
+---
+
+Uma rede instável pode fazer você não saber se a cobrança foi criada. Por isso o `POST /charges` exige o cabeçalho `Idempotency-Key`: repetir a chamada com a mesma chave nunca cria uma segunda cobrança.
+
+```bash
+Idempotency-Key: pedido-1042
+```
+
+A chave tem até 255 caracteres. Use algo único por tentativa de cobrança, como o ID do pedido no seu sistema ou um UUID.
+
+## Como a Pixzy responde
+
+| Situação | Resposta |
+| --- | --- |
+| Chave nova | `201 Created` com a cobrança criada |
+| Mesma chave e mesmo corpo | `200 OK` com a **mesma** cobrança e o cabeçalho `Idempotent-Replayed: true` |
+| Mesma chave com outros dados | `409` com `idempotency_conflict` |
+| Sem o cabeçalho | `422` com `validation_failed` |
+
+```json 409 Conflict
+{
+  "error": {
+    "code": "idempotency_conflict",
+    "message": "Esta chave de idempotência já foi usada com outros dados."
+  }
+}
+```
+
+## Quando repetir
+
+<Tip>
+  Recebeu `503 provider_unavailable`, um timeout ou um erro de rede? Repita com a **mesma** `Idempotency-Key`. Se a cobrança já tiver sido criada, você recebe ela de volta; se não, ela é criada agora.
+</Tip>
+
+Se o pedido mudou (outro valor, outros itens ou outro comprador), use uma chave nova. A chave antiga continua presa aos dados da primeira chamada.

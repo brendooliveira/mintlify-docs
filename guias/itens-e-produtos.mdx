@@ -1,0 +1,90 @@
+---
+title: "Itens e produtos"
+description: "Descreva o que está sendo vendido e vincule os itens aos produtos da sua conta."
+---
+
+Toda cobrança criada pela API tem uma lista de **itens** (`items`). Eles aparecem no detalhe da venda no painel e são enviados aos apps integrados, como UTMify, Meta e áreas de membros.
+
+## Regras
+
+- De 1 a 50 itens por cobrança.
+- Cada item tem `quantity` (de 1 a 1.000) e `unit_amount` em centavos.
+- A soma de `quantity × unit_amount` de todos os itens precisa ser **igual** a `amount`.
+- Cada item precisa de `title`, de `product_id` ou dos dois.
+
+Se a soma não bater, a API responde `422`:
+
+```json
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "A soma dos itens (R$ 90,00) é diferente do valor da cobrança (R$ 97,00).",
+    "fields": {
+      "items": ["A soma dos itens (R$ 90,00) é diferente do valor da cobrança (R$ 97,00)."]
+    }
+  }
+}
+```
+
+## Item livre
+
+Use `title` para vender algo que não está cadastrado na Pixzy. O `external_id` guarda o ID do item no seu sistema, como o SKU.
+
+```json
+{
+  "amount": 15000,
+  "items": [
+    { "external_id": "SKU-123", "title": "Camiseta preta M", "quantity": 2, "unit_amount": 5000 },
+    { "external_id": "FRETE", "title": "Frete", "quantity": 1, "unit_amount": 5000 }
+  ]
+}
+```
+
+## Item vinculado a um produto
+
+Vincule o item a um produto da sua conta com `product_id`. A venda fica associada ao produto e dispara as integrações configuradas para ele, como a liberação de acesso em áreas de membros.
+
+<Note>
+  A cobrança fica associada a um produto só: o do **primeiro item** que tiver `product_id`. Se você vende vários produtos com acesso em área de membros, crie uma cobrança por produto ou coloque o principal primeiro.
+</Note>
+
+<Steps>
+  <Step title="Encontre o ID do produto">
+    ```bash
+    curl https://api.pixzypay.com/v1/products \
+      -H "Authorization: Bearer $PIXZY_API_KEY"
+    ```
+
+    ```json
+    {
+      "data": [
+        {
+          "id": "01a1e739-c2f0-7a51-b0e4-6d2f8a9c1b3e",
+          "object": "product",
+          "name": "Curso de Fotografia",
+          "description": "Do básico ao avançado.",
+          "active": true,
+          "created_at": "2026-10-02T13:15:00+00:00"
+        }
+      ],
+      "meta": { "page": 1, "limit": 25, "total": 1, "last_page": 1, "has_more": false }
+    }
+    ```
+  </Step>
+  <Step title="Use o ID no item">
+    Sem `title`, o item recebe o nome do produto. O preço é sempre o `unit_amount` que você envia.
+
+    ```json
+    {
+      "amount": 9700,
+      "items": [
+        { "product_id": "01a1e739-c2f0-7a51-b0e4-6d2f8a9c1b3e", "quantity": 1, "unit_amount": 9700 }
+      ]
+    }
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  Só produtos **ativos** da sua conta podem ser usados. Um produto inativo, arquivado ou de outra conta devolve `422` com a mensagem "Produto não encontrado entre os produtos ativos desta conta."
+</Warning>

@@ -1,0 +1,88 @@
+---
+title: "Origem da venda e metadados"
+description: "Envie IP, user agent, UTMs e IDs de clique do comprador, e guarde dados do seu sistema na cobrança."
+---
+
+Quando a cobrança nasce no checkout da Pixzy, a origem do comprador é capturada sozinha. Pela API, quem chama é o **seu servidor**, então é você quem envia esses dados. Com eles a Pixzy repassa a venda completa aos apps de rastreamento (UTMify, Meta, TikTok, Kwai e Google Analytics) e mostra tudo no detalhe da venda.
+
+## IP e user agent
+
+Envie os dados do navegador do **comprador** em `customer`:
+
+```json
+{
+  "customer": {
+    "name": "Maria Souza",
+    "email": "maria@exemplo.com.br",
+    "document": "123.456.789-09",
+    "phone": "(11) 98765-4321",
+    "ip": "203.0.113.10",
+    "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"
+  }
+}
+```
+
+| Campo | Regras |
+| --- | --- |
+| `customer.ip` | IPv4 ou IPv6 válido |
+| `customer.user_agent` | Até 512 caracteres |
+
+<Warning>
+  Não envie o IP do seu servidor. Pegue o IP de quem acessou a sua loja. Atrás de um proxy ou CDN, ele costuma vir no cabeçalho `X-Forwarded-For` ou `CF-Connecting-IP`.
+</Warning>
+
+## UTMs e IDs de clique
+
+Envie em `tracking` os parâmetros que o comprador trouxe na URL e os cookies dos pixels de anúncio:
+
+```json
+{
+  "tracking": {
+    "utm_source": "facebook",
+    "utm_medium": "cpc",
+    "utm_campaign": "black-friday",
+    "utm_content": "video-01",
+    "utm_term": "curso-fotografia",
+    "fbclid": "IwAR2xY...",
+    "fbp": "fb.1.1731940000000.123456789",
+    "event_source_url": "https://minhaloja.com.br/curso?utm_source=facebook"
+  }
+}
+```
+
+| Chave | De onde vem |
+| --- | --- |
+| `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term` | Parâmetros UTM da URL |
+| `src`, `sck` | Parâmetros livres de anúncio usados pela UTMify e outros rastreadores |
+| `fbclid` | Parâmetro de clique do Meta na URL |
+| `fbp`, `fbc` | Cookies `_fbp` e `_fbc` do pixel do Meta |
+| `ttclid` | Parâmetro de clique do TikTok na URL |
+| `ttp` | Cookie `_ttp` do pixel do TikTok |
+| `click_id` | Parâmetro de clique do Kwai |
+| `ga_client_id` | Client ID do Google Analytics (do cookie `_ga`) |
+| `event_source_url` | URL da página onde a compra aconteceu |
+
+Chaves fora dessa lista são ignoradas. Valores com mais de 255 caracteres são cortados, exceto `event_source_url`, que aceita até 2.048.
+
+A cobrança devolve esses dados em `tracking`. O user agent volta em `customer.user_agent`.
+
+## Metadados
+
+Use `metadata` para guardar dados do seu sistema na cobrança, como o ID do pedido. Eles voltam na API e em todos os webhooks, então você encontra o pedido sem precisar de outra consulta.
+
+```json
+{
+  "metadata": {
+    "order_id": "1042",
+    "customer_ref": "cli_8831"
+  }
+}
+```
+
+- Envie um objeto de chave e valor, não uma lista.
+- Até 20 chaves, com até 40 caracteres cada.
+- Valores em texto, com até 500 caracteres.
+
+<Note>
+  Não guarde senhas, dados de cartão ou outras informações sensíveis em `metadata`.
+</Note>

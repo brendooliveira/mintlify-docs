@@ -1,0 +1,59 @@
+---
+title: "Paginação"
+description: "Como percorrer listas de cobranças e de produtos."
+---
+
+Os endpoints de listagem devolvem uma página por vez. Escolha a página com `page` e o tamanho com `limit`.
+
+| Parâmetro | Padrão | Limites |
+| --- | --- | --- |
+| `page` | `1` | A partir de 1 |
+| `limit` | `25` | De 1 a 100 |
+
+```bash
+curl "https://api.pixzypay.com/v1/charges?status=paid&limit=100&page=2" \
+  -H "Authorization: Bearer $PIXZY_API_KEY"
+```
+
+## Resposta
+
+Os itens vêm em `data` e a posição na lista em `meta`:
+
+```json
+{
+  "data": [{ "id": "01a1e91a-6eb3-771a-9d6a-dc12be47173f", "object": "charge" }],
+  "meta": {
+    "page": 2,
+    "limit": 100,
+    "total": 128,
+    "last_page": 2,
+    "has_more": false
+  }
+}
+```
+
+Continue pedindo a próxima página enquanto `has_more` for `true`.
+
+```javascript Node.js
+let page = 1;
+let hasMore = true;
+
+while (hasMore) {
+  const response = await fetch(
+    `https://api.pixzypay.com/v1/charges?limit=100&page=${page}`,
+    { headers: { Authorization: `Bearer ${process.env.PIXZY_API_KEY}` } },
+  );
+  const { data, meta } = await response.json();
+
+  for (const charge of data) {
+    // processa a cobrança
+  }
+
+  hasMore = meta.has_more;
+  page += 1;
+}
+```
+
+<Note>
+  As cobranças vêm das mais recentes para as mais antigas. Cobranças criadas enquanto você percorre a lista podem deslocar os itens entre as páginas. Para sincronizar um período fechado, filtre com `created_from` e `created_to`.
+</Note>

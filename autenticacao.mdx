@@ -1,53 +1,75 @@
 ---
 title: "Autenticação"
-description: "Assine cada requisição com um Bearer Token no cabeçalho Authorization."
+description: "Envie a sua chave de API no cabeçalho Authorization de cada requisição."
 ---
 
-Cada chamada à API do Pixzy é autenticada com um **Bearer Token** no cabeçalho `Authorization`. Crie e gerencie seus tokens em **Configurações → Tokens de API**.
+Toda chamada à API é autenticada com uma **chave de API** no cabeçalho `Authorization`. A chave começa com `pzk_live_` e dá acesso às cobranças e aos produtos da sua conta.
+
+## Criar uma chave
+
+1. No painel, vá em **Desenvolvedores → Chaves de API**.
+2. Clique em **Criar chave** e dê um nome que identifique a integração.
+3. Copie a chave e guarde num lugar seguro. Ela aparece **uma vez só**: a Pixzy guarda apenas um hash, sem como recuperá-la.
+
+Cada conta pode ter até **10 chaves ativas**. A tela mostra os 4 últimos caracteres e o último uso de cada uma.
 
 ## Headers
 
 ```bash
-Authorization: Bearer seu_token_aqui
+Authorization: Bearer pzk_live_...
 Content-Type: application/json
 ```
 
-## Exemplo de requisição
+## Exemplo
 
 <CodeGroup>
 
 ```bash cURL
-curl https://app.pixzypay.com/api/account \
-  -H "Authorization: Bearer seu_token_aqui" \
-  -H "Content-Type: application/json"
+curl https://api.pixzypay.com/v1/charges \
+  -H "Authorization: Bearer $PIXZY_API_KEY"
 ```
 
 ```javascript Node.js
-const res = await fetch("https://app.pixzypay.com/api/account", {
-  headers: {
-    Authorization: "Bearer seu_token_aqui",
-    "Content-Type": "application/json",
-  },
+const response = await fetch("https://api.pixzypay.com/v1/charges", {
+  headers: { Authorization: `Bearer ${process.env.PIXZY_API_KEY}` },
 });
-const data = await res.json();
 ```
 
 ```php PHP
-$ch = curl_init("https://app.pixzypay.com/api/account");
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    "Authorization: Bearer seu_token_aqui",
-    "Content-Type: application/json",
-]);
-$response = curl_exec($ch);
+$response = Http::withToken(env('PIXZY_API_KEY'))
+    ->get('https://api.pixzypay.com/v1/charges');
+```
+
+```python Python
+import os, requests
+
+response = requests.get(
+    "https://api.pixzypay.com/v1/charges",
+    headers={"Authorization": f"Bearer {os.environ['PIXZY_API_KEY']}"},
+)
 ```
 
 </CodeGroup>
 
-<Tip>
-  Use um token por integração, com apenas as permissões necessárias. Assim você revoga um sem afetar os outros.
-</Tip>
+## Erros de autenticação
+
+Sem a chave, com uma chave inválida ou com uma chave revogada, a API responde `401`:
+
+```json
+{
+  "error": {
+    "code": "unauthenticated",
+    "message": "Chave de API inválida."
+  }
+}
+```
+
+## Boas práticas
 
 <Warning>
-  Seu token dá **acesso total** à conta via API. Nunca exponha em código de front-end, repositórios públicos ou logs. Se vazar, revogue na hora e gere um novo.
+  A chave cria cobranças em nome da sua conta. Use-a só no seu servidor: nunca no navegador, em apps móveis, em repositórios ou em logs.
 </Warning>
+
+- Crie uma chave por integração. Assim você revoga uma sem derrubar as outras.
+- Se uma chave vazar, clique em **Revogar** na lista de chaves. Ela para de funcionar na hora.
+- Para trocar uma chave sem parar a integração, crie a nova, atualize o servidor e só então revogue a antiga.

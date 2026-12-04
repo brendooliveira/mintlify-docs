@@ -1,0 +1,14 @@
+---
+title: "Criar cobrança"
+description: "Cria uma cobrança Pix com comprador, itens, origem da venda e metadados."
+openapi: "POST /charges"
+---
+
+<Note>
+  Antes de integrar, leia sobre [idempotência](/idempotencia), [itens e produtos](/guias/itens-e-produtos) e [origem da venda](/guias/rastreamento).
+</Note>
+
+- O cabeçalho `Idempotency-Key` é obrigatório. Repetir a chamada com a mesma chave devolve a mesma cobrança.
+- A soma de `quantity × unit_amount` dos itens precisa ser igual a `amount`.
+- Envie em `customer.ip` e `customer.user_agent` os dados do navegador do comprador, não os do seu servidor.
+- Mostre `pix.copy_paste` ao comprador e espere o webhook `charge.paid` para liberar o pedido.

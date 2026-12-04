@@ -1,14 +1,14 @@
 ---
-title: "Pagamentos PIX, via API"
+title: "Cobranças Pix via API"
 sidebarTitle: "Introdução"
-description: "A API do Pixzy cria cobranças PIX, confirma pagamentos e envia saques — tudo direto da sua aplicação."
+description: "A API v2 da Pixzy cria cobranças Pix, guarda a origem de cada venda e avisa o seu sistema por webhook assinado."
 ---
 
-Uma requisição cria a cobrança. O PIX é liquidado na hora e o Pixzy avisa seu sistema por webhook. Sem integração pesada, sem espera — pagamentos instantâneos com poucas linhas de código.
+Com uma requisição você cria a cobrança e recebe o Pix copia e cola na resposta. Quando o comprador paga, a Pixzy envia um webhook assinado para o seu servidor. Todas as cobranças da conta, criadas pela API, pelo checkout ou pelo painel, aparecem na mesma API.
 
 <CardGroup cols={3}>
   <Card title="Base URL" icon="link">
-    `https://app.pixzypay.com/api`
+    `https://api.pixzypay.com/v1`
   </Card>
   <Card title="Formato" icon="braces">
     `application/json`
@@ -19,36 +19,51 @@ Uma requisição cria a cobrança. O PIX é liquidado na hora e o Pixzy avisa se
 </CardGroup>
 
 <Info>
-  Todo valor é enviado e retornado em **centavos**. R$ 10,00 vira `1000`. Isso evita erros de arredondamento com casas decimais.
+  Todo valor é enviado e devolvido em **centavos**: R$ 97,00 é `9700`. Datas seguem ISO 8601 em UTC, como `2026-11-18T17:30:00+00:00`.
 </Info>
 
-## Comece agora
+## Comece por aqui
 
 <CardGroup cols={2}>
-  <Card title="Autenticação" icon="key-round" href="/autenticacao">
-    Gere seu Bearer Token e assine cada requisição.
+  <Card title="Primeiros passos" icon="rocket" href="/primeiros-passos">
+    Da chave de API ao primeiro pagamento confirmado.
   </Card>
-  <Card title="Criar transação" icon="zap" href="/endpoints/criar-transacao">
-    Gere uma cobrança PIX e receba na hora.
+  <Card title="Criar cobrança" icon="zap" href="/api-reference/cobrancas/criar">
+    Envie comprador, itens, UTMs e metadados.
   </Card>
-  <Card title="Webhooks" icon="webhook" href="/webhooks/transacao">
-    Deixe o Pixzy avisar seu sistema quando o pagamento cair.
+  <Card title="Webhooks" icon="webhook" href="/webhooks/visao-geral">
+    Receba `charge.paid` e os outros eventos.
   </Card>
-  <Card title="Uso com IA" icon="bot" href="/extras/ia">
-    Deixe assistentes de IA lerem a documentação via llms.txt.
+  <Card title="Vindo da v1?" icon="arrow-right-left" href="/guias/migracao-v1">
+    A v1 será descontinuada. Veja o que mudou e como migrar.
   </Card>
 </CardGroup>
 
 ## Como funciona
 
 <Steps>
-  <Step title="Gere um token" icon="key-round">
-    Em **Configurações → Tokens de API**, crie um token para a sua integração. Ele autentica todas as chamadas.
+  <Step title="Crie uma chave de API" icon="key-round">
+    No painel, vá em **Desenvolvedores → Chaves de API** e clique em **Criar chave**. A chave começa com `pzk_live_` e aparece uma vez só.
+  </Step>
+  <Step title="Cadastre um webhook" icon="webhook">
+    Em **Desenvolvedores → Webhooks**, clique em **Novo endpoint**, informe a URL `https://` do seu servidor e escolha os eventos.
   </Step>
   <Step title="Crie a cobrança" icon="zap">
-    Faça um `POST` em `/transactions` com o valor e os dados do pagador. A resposta traz o `br_code` (PIX copia e cola) na hora.
+    Faça um `POST /charges` com o valor, o comprador e os itens. A resposta traz `pix.copy_paste` para você mostrar ao comprador.
   </Step>
-  <Step title="Receba a confirmação" icon="webhook">
-    Informe uma `webhook_url` e o Pixzy notifica seu sistema assim que o pagamento é confirmado.
+  <Step title="Libere o pedido" icon="circle-check">
+    Ao receber `charge.paid`, confira a assinatura e libere o pedido.
   </Step>
 </Steps>
+
+## O que a API faz
+
+| Recurso | Endpoints |
+| --- | --- |
+| Cobranças | [Criar](/api-reference/cobrancas/criar), [listar](/api-reference/cobrancas/listar) e [consultar](/api-reference/cobrancas/consultar) |
+| Produtos | [Listar](/api-reference/produtos/listar), para usar o `product_id` nos itens |
+| Webhooks | `charge.created`, `charge.paid`, `charge.expired` e `charge.refunded` |
+
+<Note>
+  Por enquanto a única forma de pagamento é o Pix (`"method": "pix"`). O campo `method` já existe para receber outras formas no futuro sem mudar a integração.
+</Note>

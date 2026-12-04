@@ -1,0 +1,82 @@
+---
+title: "Webhooks"
+description: "Receba no seu servidor um aviso assinado a cada mudança importante nas suas cobranças."
+---
+
+Webhooks avisam o seu sistema quando algo acontece com uma cobrança, como um pagamento confirmado. Você não precisa ficar consultando a API: a Pixzy envia um `POST` para a sua URL na hora.
+
+Os webhooks valem para **todas** as cobranças da conta, criadas pela API, pelo checkout ou pelo painel.
+
+## Cadastrar um endpoint
+
+1. No painel, vá em **Desenvolvedores → Webhooks** e clique em **Novo endpoint**.
+2. Informe a URL do seu servidor. Ela precisa começar com `https://`.
+3. Escolha os eventos que quer receber e salve.
+4. Abra o endpoint e clique em **Enviar teste** para conferir se o seu servidor responde.
+
+Cada conta pode ter até **10 endpoints**. Cada endpoint tem o seu próprio segredo de assinatura (`whsec_...`) e pode ser pausado sem ser excluído.
+
+<Warning>
+  Por segurança, a Pixzy não envia webhooks para endereços de rede interna (como `localhost`, `10.x.x.x` ou `192.168.x.x`) e não segue redirecionamentos. Para testar na sua máquina, use um túnel com URL pública `https://`.
+</Warning>
+
+## Eventos
+
+| Evento | Quando é enviado |
+| --- | --- |
+| `charge.created` | A cobrança foi gerada e está aguardando o pagamento |
+| `charge.paid` | O pagamento foi confirmado |
+| `charge.expired` | O prazo acabou sem pagamento |
+| `charge.refunded` | Todo ou parte do valor voltou para o comprador |
+
+Veja o corpo de cada evento em [Eventos](/webhooks/eventos).
+
+## A requisição
+
+A Pixzy envia um `POST` com corpo JSON e estes cabeçalhos:
+
+| Cabeçalho | Valor |
+| --- | --- |
+| `Content-Type` | `application/json` |
+| `User-Agent` | `Pixzy-Webhooks/1.0` |
+| `Pixzy-Event` | O tipo do evento, como `charge.paid` |
+| `Pixzy-Delivery` | O ID do envio (igual ao `id` do corpo) |
+| `Pixzy-Signature` | A assinatura, no formato `t=<unix>,v1=<hex>`. Veja [Verificar a assinatura](/webhooks/assinatura) |
+
+```json
+{
+  "id": "01a1ec35-6857-7d12-8baa-f24c2c508f2c",
+  "type": "charge.paid",
+  "created_at": "2026-11-18T17:32:11+00:00",
+  "data": {
+    "object": {
+      "id": "01a1e91a-6eb3-771a-9d6a-dc12be47173f",
+      "object": "charge",
+      "status": "paid",
+      "amount": 9700
+    }
+  }
+}
+```
+
+`data.object` é a cobrança completa, no [mesmo formato da API](/guias/cobrancas).
+
+## Como responder
+
+Responda com qualquer status `2xx` em até **10 segundos**. Qualquer outra resposta, um redirecionamento ou um timeout contam como falha, e a Pixzy [tenta de novo](/webhooks/entregas).
+
+<Steps>
+  <Step title="Verifique a assinatura">
+    Recuse a requisição se `Pixzy-Signature` não bater. Veja [como verificar](/webhooks/assinatura).
+  </Step>
+  <Step title="Descarte duplicados">
+    Guarde o `id` de cada evento processado. Se o mesmo `id` chegar de novo, responda `200` e não faça nada.
+  </Step>
+  <Step title="Responda rápido">
+    Responda `200` logo e faça o trabalho pesado (enviar e-mail, liberar acesso) numa fila.
+  </Step>
+</Steps>
+
+<Tip>
+  Os eventos podem chegar fora de ordem. Antes de agir, confira o `status` em `data.object` ou consulte a cobrança com `GET /charges/{id}`.
+</Tip>

@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "almond",
   "name": "Pixzy",
-  "description": "Documentação oficial da API do Pixzy — pagamentos e saques via PIX de forma automatizada.",
+  "description": "Documentação da API v2 da Pixzy: cobranças Pix, webhooks assinados e origem de cada venda.",
   "colors": {
     "primary": "#0C56E9",
     "light": "#4D82F5",
@@ -38,12 +38,37 @@
           {
             "group": "Começando",
             "icon": "rocket",
-            "pages": ["index", "autenticacao", "codigos-de-erro", "rate-limiting"]
+            "pages": ["index", "primeiros-passos", "autenticacao"]
+          },
+          {
+            "group": "Fundamentos",
+            "icon": "layers",
+            "pages": [
+              "idempotencia",
+              "codigos-de-erro",
+              "paginacao",
+              "rate-limiting"
+            ]
+          },
+          {
+            "group": "Guias",
+            "icon": "compass",
+            "pages": [
+              "guias/cobrancas",
+              "guias/itens-e-produtos",
+              "guias/rastreamento",
+              "guias/migracao-v1"
+            ]
           },
           {
             "group": "Webhooks",
             "icon": "webhook",
-            "pages": ["webhooks/transacao", "webhooks/saque", "webhooks/integracao"]
+            "pages": [
+              "webhooks/visao-geral",
+              "webhooks/eventos",
+              "webhooks/assinatura",
+              "webhooks/entregas"
+            ]
           },
           {
             "group": "Extras",
@@ -53,19 +78,22 @@
         ]
       },
       {
-        "tab": "API Reference",
+        "tab": "Referência da API",
         "icon": "code",
         "groups": [
           {
-            "group": "Endpoints",
-            "icon": "route",
-            "openapi": "openapi.json",
+            "group": "Cobranças",
+            "icon": "receipt",
             "pages": [
-              "endpoints/minha-conta",
-              "endpoints/criar-transacao",
-              "endpoints/consultar-transacao",
-              "endpoints/criar-saque"
+              "api-reference/cobrancas/criar",
+              "api-reference/cobrancas/listar",
+              "api-reference/cobrancas/consultar"
             ]
+          },
+          {
+            "group": "Produtos",
+            "icon": "package",
+            "pages": ["api-reference/produtos/listar"]
           }
         ]
       }

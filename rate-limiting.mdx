@@ -1,20 +1,23 @@
 ---
-title: "Rate Limiting"
-description: "Limites de requisição por token e por IP, e como lidar com o 429."
+title: "Limite de requisições"
+description: "Cada chave de API pode fazer até 120 requisições por minuto."
 ---
 
-A API limita a frequência de requisições para manter o serviço estável para todos. Os limites variam por rota:
+Para manter a API estável, cada **chave de API** pode fazer até **120 requisições por minuto**, somando todos os endpoints. Chaves diferentes têm limites separados.
 
-| Rota | Limite |
-| --- | --- |
-| Autenticadas (`/api/*`) | 120 req/min por token |
-| Upsell Widget — consultas | 300 req/min por IP |
-| Upsell Widget — ações | 10 req/min por IP |
+Ao passar do limite, a API responde `429` com o cabeçalho `Retry-After`, que diz quantos segundos esperar:
 
-<Note>
-  Ao estourar o limite, a API responde `429 Too Many Requests` e informa no header `Retry-After` quantos segundos esperar antes de tentar de novo.
-</Note>
+```json 429 Too Many Requests
+{
+  "error": {
+    "code": "rate_limited",
+    "message": "Muitas requisições. Tente de novo em instantes."
+  }
+}
+```
+
+As respostas também trazem `X-RateLimit-Limit` e `X-RateLimit-Remaining`, para você acompanhar quanto ainda pode chamar no minuto.
 
 <Tip>
-  Ao receber um `429`, aplique **backoff exponencial** respeitando o `Retry-After`. Isso espaça as tentativas e evita novos bloqueios.
+  Não fique consultando cobranças para saber se foram pagas. [Use webhooks](/webhooks/visao-geral): a Pixzy avisa na hora e você economiza requisições.
 </Tip>

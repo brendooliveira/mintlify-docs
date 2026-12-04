@@ -1,0 +1,114 @@
+---
+title: "Cobranças"
+description: "O objeto charge, as situações de uma cobrança e de onde ela veio."
+---
+
+Uma **cobrança** (`charge`) é um pedido de pagamento para um comprador. Ela tem o mesmo formato nas respostas da API e no `data.object` dos webhooks, então o seu código lê um formato só.
+
+## O objeto
+
+```json
+{
+  "id": "01a1e91a-6eb3-771a-9d6a-dc12be47173f",
+  "object": "charge",
+  "status": "paid",
+  "method": "pix",
+  "origin": "api",
+  "amount": 9700,
+  "fee": 194,
+  "net_amount": 9506,
+  "refunded_amount": 0,
+  "description": "Curso de Fotografia",
+  "pix": {
+    "copy_paste": "00020126580014br.gov.bcb.pix0136...6304ABCD",
+    "end_to_end_id": "E18236120202611181730s0123456789"
+  },
+  "customer": {
+    "id": "01a1e91a-6e9f-7c1d-8e2a-5b3c4d5e6f70",
+    "name": "Maria Souza",
+    "email": "maria@exemplo.com.br",
+    "phone": "+5511987654321",
+    "document": "12345678909",
+    "document_type": "cpf",
+    "ip": "203.0.113.10",
+    "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"
+  },
+  "items": [
+    {
+      "id": "01a1e91a-6eb6-7f2e-9a1b-2c3d4e5f6a7b",
+      "product_id": null,
+      "external_id": "SKU-123",
+      "title": "Curso de Fotografia",
+      "quantity": 1,
+      "unit_amount": 9700,
+      "total": 9700
+    }
+  ],
+  "tracking": {
+    "utm_source": "instagram",
+    "utm_campaign": "black-friday"
+  },
+  "metadata": {
+    "order_id": "1042"
+  },
+  "payment_link_id": null,
+  "expires_at": "2026-11-19T17:30:00+00:00",
+  "paid_at": "2026-11-18T17:32:11+00:00",
+  "created_at": "2026-11-18T17:30:00+00:00",
+  "updated_at": "2026-11-18T17:32:11+00:00"
+}
+```
+
+| Campo | Descrição |
+| --- | --- |
+| `amount` | Valor cobrado, em centavos |
+| `fee` | Taxa da Pixzy, em centavos |
+| `net_amount` | Quanto você recebe (`amount - fee`) |
+| `refunded_amount` | Quanto já foi estornado |
+| `pix.copy_paste` | Pix copia e cola. Gere o QR Code a partir dele |
+| `pix.end_to_end_id` | Identificador do Pix no Banco Central, preenchido depois do pagamento |
+| `customer.phone` | Telefone no formato E.164 (`+55...`) |
+| `customer.document` | CPF ou CNPJ, só dígitos |
+| `tracking` | [Origem da venda](/guias/rastreamento): UTMs e IDs de clique |
+| `metadata` | Os dados do seu sistema enviados na criação |
+
+`tracking` e `metadata` vêm como objeto vazio (`{}`) quando não houver dados.
+
+## Situações
+
+O campo `status` diz em que ponto a cobrança está.
+
+| `status` | Significado |
+| --- | --- |
+| `pending` | Aguardando o pagamento |
+| `processing` | O pagamento está sendo processado |
+| `in_analysis` | O pagamento está em análise |
+| `paid` | Paga |
+| `expired` | O prazo acabou sem pagamento |
+| `canceled` | Cancelada |
+| `partially_refunded` | Parte do valor foi devolvida ao comprador |
+| `refunded` | Todo o valor foi devolvido ao comprador |
+| `failed` | O pagamento falhou |
+| `chargedback` | O pagamento foi contestado |
+
+O caminho mais comum é `pending` → `paid`. Uma cobrança `pending` que não é paga até `expires_at` vira `expired`. Uma cobrança paga pode ir para `partially_refunded` ou `refunded` quando há estorno.
+
+<Tip>
+  Para saber se o pedido pode ser liberado, use o webhook `charge.paid` ou confira se `status` é `paid`. Não libere com `pending`, `processing` ou `in_analysis`.
+</Tip>
+
+## Validade
+
+Por padrão o Pix vale **24 horas**. Para mudar, envie `expires_in` em segundos na criação, de `300` (5 minutos) a `604800` (7 dias). A data limite volta em `expires_at`.
+
+## Origem
+
+O campo `origin` diz onde a cobrança foi criada. Ele também aparece como uma etiqueta na listagem de vendas do painel.
+
+| `origin` | Onde foi criada |
+| --- | --- |
+| `api` | Pela API, com uma chave de API |
+| `checkout` | Pelo checkout de um link de pagamento. O link vem em `payment_link_id` |
+| `panel` | Pelo painel da Pixzy |
+
+A listagem da API traz as cobranças de todas as origens. Para ver só as suas, filtre com `?origin=api`.

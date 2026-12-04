@@ -1,31 +1,32 @@
 ---
 title: "Uso com IA"
-description: "Deixe assistentes de IA lerem esta documentação através do llms.txt."
+description: "Deixe assistentes de IA lerem esta documentação e a especificação OpenAPI."
 ---
 
-Esta documentação expõe um arquivo **`llms.txt`** — um índice em texto puro, otimizado para modelos de linguagem. Assistentes como Claude, ChatGPT, Cursor e Perplexity leem esse arquivo para responder dúvidas sobre a integração com o Pixzy usando sempre a fonte oficial.
+Esta documentação tem um arquivo **`llms.txt`**: um índice em texto puro, feito para modelos de linguagem. Assistentes como Claude, ChatGPT, Cursor e Perplexity leem esse arquivo e respondem dúvidas sobre a integração usando a fonte oficial.
 
-## Endpoint
+## Arquivos
 
-Aponte seu assistente de IA para o índice da documentação:
-
-```bash
-https://docs.pixzypay.com/llms.txt
-```
-
-A Mintlify gera esse arquivo automaticamente a partir das páginas — sem configuração. Também existe um `llms-full.txt` com o conteúdo completo de todas as páginas.
+| Arquivo | Para que serve |
+| --- | --- |
+| [`/llms.txt`](/llms.txt) | Índice das páginas, com um resumo de cada uma |
+| `/llms-full.txt` | Conteúdo completo de todas as páginas, gerado pela Mintlify |
+| [`/openapi.json`](/openapi.json) | Especificação OpenAPI 3.1 da API v2, com endpoints, campos e webhooks |
 
 ## Como usar
 
 - Cole o link do `llms.txt` no seu assistente e peça para ele seguir a documentação.
-- Em qualquer página, use o botão de contexto (canto superior) para copiar o conteúdo ou abrir direto no ChatGPT, Claude ou Perplexity.
+- Em qualquer página, use o menu de contexto no topo para copiar a página ou abrir direto no ChatGPT, Claude, Perplexity, Cursor ou VS Code.
+- Importe o `openapi.json` no Postman, no Insomnia ou num gerador de SDK para ter todos os endpoints prontos.
 
-## O que a IA consegue fazer
+Exemplo de pedido para o assistente:
 
-- Pesquisar e ler toda esta documentação;
-- Responder dúvidas sobre autenticação, endpoints e webhooks;
-- Ajudar a montar sua integração com o Pixzy.
+```text
+Leia https://docs.pixzypay.com/llms.txt e escreva em Node.js uma rota que cria
+uma cobrança Pix na Pixzy e outra que recebe o webhook charge.paid verificando
+a assinatura Pixzy-Signature.
+```
 
 <Card title="Abrir llms.txt" icon="bot" href="/llms.txt">
-  Índice da documentação otimizado para IAs.
+  Índice da documentação feito para IAs.
 </Card>

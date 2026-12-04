@@ -1,0 +1,48 @@
+---
+title: "Entregas e reenvios"
+description: "Novas tentativas automáticas, logs de envio e reenvio manual pelo painel."
+---
+
+Cada evento enviado a um endpoint vira uma **entrega**. O painel guarda as entregas por 90 dias, com o que foi enviado e o que o seu servidor respondeu.
+
+## Novas tentativas
+
+Se o seu servidor não responder `2xx` em até 10 segundos, a Pixzy tenta de novo. São até **6 tentativas** no total, com intervalos crescentes:
+
+| Tentativa | Depois da anterior |
+| --- | --- |
+| 1ª | Na hora do evento |
+| 2ª | 1 minuto |
+| 3ª | 5 minutos |
+| 4ª | 30 minutos |
+| 5ª | 2 horas |
+| 6ª | 6 horas |
+
+Se a última tentativa também falhar, a entrega fica como **Falhou**. Uma entrega também falha na hora, sem novas tentativas, se o endpoint for pausado ou se a URL passar a apontar para uma rede interna.
+
+Todas as tentativas usam o mesmo `id` e o mesmo corpo, com o estado da cobrança no momento do evento. A assinatura é gerada de novo a cada tentativa, com um `t` atual.
+
+## Logs de webhooks
+
+Em **Desenvolvedores → Logs de webhooks** você vê todas as entregas da conta e pode filtrar por endpoint, evento e status. O detalhe de uma entrega mostra:
+
+- o status, as tentativas, o código HTTP da resposta e o tempo de resposta;
+- o erro, quando a entrega falhou (por exemplo, "Não foi possível conectar ao servidor");
+- a requisição enviada: URL, cabeçalhos e corpo JSON;
+- a resposta do seu servidor: código HTTP e corpo (até 2.000 caracteres).
+
+<Note>
+  Os logs mostram a resposta da **última** tentativa.
+</Note>
+
+As entregas de uma cobrança também aparecem no detalhe da venda, na aba **Integrações**.
+
+## Reenviar
+
+No detalhe de uma entrega, ou na aba **Integrações** da venda, clique em **Reenviar**. A Pixzy envia o mesmo evento de novo, na hora, e mostra o resultado.
+
+O reenvio usa o mesmo `id` do evento. Se o seu servidor já tiver processado esse `id`, ele deve só responder `200`.
+
+<Tip>
+  Seu servidor ficou fora do ar? Corrija, filtre os logs por **Falhou** e reenvie as entregas que faltaram.
+</Tip>
