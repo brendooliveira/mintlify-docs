@@ -39,4 +39,4 @@
 
 ## Extras
 
-- [MCP para Claude, ChatGPT e Codex](https://docs.pixzypay.com/extras/mcp.md): Servidor MCP em https://app.pixzypay.com/mcp com login OAuth; ferramentas listar_vendas, ver_venda, resumo_vendas, listar_produtos, buscar_clientes, ver_saldo, listar_saques e criar_cobranca.
+- [MCP para Claude, ChatGPT e Codex](https://docs.pixzy.dev/extras/mcp.md): Servidor MCP em https://app.pixzy.dev/mcp com login OAuth; ferramentas listar_vendas, ver_venda, resumo_vendas, listar_produtos, buscar_clientes, ver_saldo, listar_saques e criar_cobranca.

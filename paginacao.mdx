@@ -11,7 +11,7 @@ Os endpoints de listagem devolvem uma página por vez. Escolha a página com `pa
 | `limit` | `25` | De 1 a 100 |
 
 ```bash
-curl "https://api.pixzypay.com/v1/charges?status=paid&limit=100&page=2" \
+curl "https://api.pixzy.dev/v1/charges?status=paid&limit=100&page=2" \
   -H "Authorization: Bearer $PIXZY_API_KEY"
 ```
 
@@ -40,7 +40,7 @@ let hasMore = true;
 
 while (hasMore) {
   const response = await fetch(
-    `https://api.pixzypay.com/v1/charges?limit=100&page=${page}`,
+    `https://api.pixzy.dev/v1/charges?limit=100&page=${page}`,
     { headers: { Authorization: `Bearer ${process.env.PIXZY_API_KEY}` } },
   );
   const { data, meta } = await response.json();

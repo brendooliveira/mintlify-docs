@@ -20,7 +20,7 @@ Este é o site de documentação da **API v2 da Pixzy** (cobranças Pix e webhoo
 - Use "cobrança" (`charge`) para o recurso da API. "Transação" era o nome da v1 e só aparece no guia de migração.
 - A API v2 não tem endpoints de saque nem de conta: não documente esses recursos.
 - Valores monetários são sempre em **centavos** (R$ 10,00 = `1000`).
-- Base URL da API: `https://api.pixzypay.com/v1`.
+- Base URL da API: `https://api.pixzy.dev/v1`.
 - Datas em ISO 8601 (UTC). Erros sempre em `{"error": {"code", "message"}}`.
 - A especificação fica em `openapi.json` (OpenAPI 3.1); mantenha as páginas e o arquivo em sincronia.
 

@@ -36,7 +36,7 @@ Este guia leva você da chave de API ao primeiro pagamento confirmado.
     <CodeGroup>
 
     ```bash cURL
-    curl -X POST https://api.pixzypay.com/v1/charges \
+    curl -X POST https://api.pixzy.dev/v1/charges \
       -H "Authorization: Bearer $PIXZY_API_KEY" \
       -H "Content-Type: application/json" \
       -H "Idempotency-Key: pedido-1042" \
@@ -59,7 +59,7 @@ Este guia leva você da chave de API ao primeiro pagamento confirmado.
     ```
 
     ```javascript Node.js
-    const response = await fetch("https://api.pixzypay.com/v1/charges", {
+    const response = await fetch("https://api.pixzy.dev/v1/charges", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.PIXZY_API_KEY}`,
@@ -89,7 +89,7 @@ Este guia leva você da chave de API ao primeiro pagamento confirmado.
     ```php PHP
     $response = Http::withToken(env('PIXZY_API_KEY'))
         ->withHeaders(['Idempotency-Key' => "pedido-{$order->id}"])
-        ->post('https://api.pixzypay.com/v1/charges', [
+        ->post('https://api.pixzy.dev/v1/charges', [
             'method' => 'pix',
             'amount' => 9700,
             'description' => 'Curso de Fotografia',

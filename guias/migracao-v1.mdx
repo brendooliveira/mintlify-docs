@@ -3,17 +3,17 @@ title: "Migrar da v1"
 description: "O que mudou da API v1 para a v2 e como adaptar a sua integração."
 ---
 
-A v2 reorganiza a API em torno de **cobranças**, com webhooks assinados e configurados no painel, e passa a ter um domínio próprio: `api.pixzypay.com`. Esta página lista o que muda para quem integrou a v1.
+A v2 reorganiza a API em torno de **cobranças**, com webhooks assinados e configurados no painel, e passa a ter um domínio próprio: `api.pixzy.dev`. Esta página lista o que muda para quem integrou a v1.
 
 <Warning>
-  A API v1 (`app.pixzypay.com/api`) será **descontinuada**. Migre a sua integração para a v2 o quanto antes. Novas funcionalidades só chegam na v2.
+  A API v1 (`app.pixzy.dev/api`) será **descontinuada**. Migre a sua integração para a v2 o quanto antes. Novas funcionalidades só chegam na v2.
 </Warning>
 
 ## Resumo
 
 | Assunto | v1 | v2 |
 | --- | --- | --- |
-| Base URL | `https://app.pixzypay.com/api` | `https://api.pixzypay.com/v1` |
+| Base URL | `https://app.pixzy.dev/api` | `https://api.pixzy.dev/v1` |
 | Recurso | Transação (`/transactions`) | Cobrança (`/charges`) |
 | Chave | Token em **Configurações → Tokens de API** | Chave `pzk_live_...` em **Desenvolvedores → Chaves de API** |
 | Forma de pagamento | Implícita | Campo `method` obrigatório (`"pix"`) |
@@ -31,13 +31,13 @@ A v2 reorganiza a API em torno de **cobranças**, com webhooks assinados e confi
 <CodeGroup>
 
 ```bash v1
-curl -X POST https://app.pixzypay.com/api/transactions \
+curl -X POST https://app.pixzy.dev/api/transactions \
   -H "Authorization: Bearer seu_token" \
   -d '{ "amount": 9700, "webhook_url": "https://minhaloja.com.br/webhook", ... }'
 ```
 
 ```bash v2
-curl -X POST https://api.pixzypay.com/v1/charges \
+curl -X POST https://api.pixzy.dev/v1/charges \
   -H "Authorization: Bearer pzk_live_..." \
   -H "Idempotency-Key: pedido-1042" \
   -H "Content-Type: application/json" \

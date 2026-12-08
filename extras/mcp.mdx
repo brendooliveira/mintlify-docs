@@ -8,7 +8,7 @@ O **servidor MCP da Pixzy** deixa assistentes de IA (Claude, ChatGPT, Codex, Cur
 Não é preciso chave de API: o acesso é feito com o **login da Pixzy** (OAuth). Cada pessoa da equipe conecta o próprio app e escolhe a conta e as permissões.
 
 ```text URL do servidor
-https://app.pixzypay.com/mcp
+https://app.pixzy.dev/mcp
 ```
 
 ## Antes de começar
@@ -26,7 +26,7 @@ https://app.pixzypay.com/mcp
   </Tab>
   <Tab title="Claude Code">
     ```bash
-    claude mcp add --transport http pixzy https://app.pixzypay.com/mcp
+    claude mcp add --transport http pixzy https://app.pixzy.dev/mcp
     ```
 
     Depois, dentro do Claude Code, digite `/mcp`, escolha **pixzy** e faça o login.
@@ -38,7 +38,7 @@ https://app.pixzypay.com/mcp
   </Tab>
   <Tab title="Codex">
     ```bash
-    codex mcp add pixzy --url https://app.pixzypay.com/mcp
+    codex mcp add pixzy --url https://app.pixzy.dev/mcp
     codex mcp login pixzy
     ```
 
@@ -50,7 +50,7 @@ https://app.pixzypay.com/mcp
     ```json mcp.json
     {
       "mcpServers": {
-        "pixzy": { "url": "https://app.pixzypay.com/mcp" }
+        "pixzy": { "url": "https://app.pixzy.dev/mcp" }
       }
     }
     ```

@@ -25,26 +25,26 @@ Content-Type: application/json
 <CodeGroup>
 
 ```bash cURL
-curl https://api.pixzypay.com/v1/charges \
+curl https://api.pixzy.dev/v1/charges \
   -H "Authorization: Bearer $PIXZY_API_KEY"
 ```
 
 ```javascript Node.js
-const response = await fetch("https://api.pixzypay.com/v1/charges", {
+const response = await fetch("https://api.pixzy.dev/v1/charges", {
   headers: { Authorization: `Bearer ${process.env.PIXZY_API_KEY}` },
 });
 ```
 
 ```php PHP
 $response = Http::withToken(env('PIXZY_API_KEY'))
-    ->get('https://api.pixzypay.com/v1/charges');
+    ->get('https://api.pixzy.dev/v1/charges');
 ```
 
 ```python Python
 import os, requests
 
 response = requests.get(
-    "https://api.pixzypay.com/v1/charges",
+    "https://api.pixzy.dev/v1/charges",
     headers={"Authorization": f"Bearer {os.environ['PIXZY_API_KEY']}"},
 )
 ```
