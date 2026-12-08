@@ -73,7 +73,7 @@
           {
             "group": "Extras",
             "icon": "sparkles",
-            "pages": ["extras/ia"]
+            "pages": ["extras/ia", "extras/mcp"]
           }
         ]
       },
@@ -107,7 +107,7 @@
         },
         {
           "anchor": "Dashboard",
-          "href": "https://app.pixzypay.com",
+          "href": "https://app.pixzy.dev",
           "icon": "gauge"
         }
       ]
@@ -127,7 +127,7 @@
     "primary": {
       "type": "button",
       "label": "Dashboard",
-      "href": "https://app.pixzypay.com"
+      "href": "https://app.pixzy.dev"
     }
   },
   "contextual": {
@@ -143,7 +143,7 @@
   },
   "footer": {
     "socials": {
-      "website": "https://pixzypay.com"
+      "website": "https://pixzy.dev"
     }
   }
 }

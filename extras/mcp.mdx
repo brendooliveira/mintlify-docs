@@ -1,0 +1,113 @@
+---
+title: "MCP para Claude, ChatGPT e Codex"
+description: "Conecte um assistente de IA à sua conta Pixzy para consultar vendas e criar cobranças conversando."
+---
+
+O **servidor MCP da Pixzy** deixa assistentes de IA (Claude, ChatGPT, Codex, Cursor e outros com suporte a MCP) acessarem a sua conta. Você pergunta "quanto vendi esta semana?" ou pede "cria uma cobrança de R$ 150 para a Maria", e o assistente usa as ferramentas da Pixzy para responder.
+
+Não é preciso chave de API: o acesso é feito com o **login da Pixzy** (OAuth). Cada pessoa da equipe conecta o próprio app e escolhe a conta e as permissões.
+
+```text URL do servidor
+https://app.pixzypay.com/mcp
+```
+
+## Antes de começar
+
+- Login na Pixzy com e-mail e celular confirmados.
+- Uma função na conta que permita ver as vendas. Para criar cobranças, a função também precisa permitir isso (titular, administrador e operador permitem).
+
+## Conectar
+
+<Tabs>
+  <Tab title="Claude">
+    1. No Claude (site ou app), abra **Configurações → Conectores** e clique em **Adicionar conector personalizado**.
+    2. Dê o nome **Pixzy** e cole a URL do servidor.
+    3. Clique em **Conectar**, entre na Pixzy e escolha a conta.
+  </Tab>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add --transport http pixzy https://app.pixzypay.com/mcp
+    ```
+
+    Depois, dentro do Claude Code, digite `/mcp`, escolha **pixzy** e faça o login.
+  </Tab>
+  <Tab title="ChatGPT">
+    1. Abra **Configurações → Apps e conectores → Avançado** e ligue o **modo desenvolvedor**.
+    2. Em **Apps e conectores**, clique em **Criar**, dê o nome **Pixzy**, cole a URL do servidor e escolha autenticação **OAuth**.
+    3. Entre na Pixzy e escolha a conta.
+  </Tab>
+  <Tab title="Codex">
+    ```bash
+    codex mcp add pixzy --url https://app.pixzypay.com/mcp
+    codex mcp login pixzy
+    ```
+
+    O segundo comando abre o navegador para você entrar na Pixzy.
+  </Tab>
+  <Tab title="Cursor e outros">
+    Qualquer app com MCP remoto (HTTP) e OAuth funciona. No Cursor, adicione ao `mcp.json` e clique em **Login** na lista de servidores:
+
+    ```json mcp.json
+    {
+      "mcpServers": {
+        "pixzy": { "url": "https://app.pixzypay.com/mcp" }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Tela de autorização
+
+Ao conectar, a Pixzy mostra qual app pediu acesso e pergunta:
+
+- **Qual conta** o app pode acessar, quando você participa de mais de uma.
+- Se o app pode **criar cobranças Pix**. Sem marcar, ele só consulta.
+
+O que a sua função na conta não permite fica de fora, e a permissão é conferida de novo a cada chamada: se a sua função mudar ou você sair da equipe, o app perde o acesso na hora.
+
+## Ferramentas
+
+| Ferramenta | O que faz |
+| --- | --- |
+| `ver_conta` | Conta conectada, quem autorizou e o que o app pode fazer |
+| `listar_vendas` | Vendas com filtros: busca (nome, e-mail, CPF/CNPJ, ID), situação, forma de pagamento, origem, produto, oferta, faixa de valor e período; traz os totais |
+| `ver_venda` | Uma venda completa: valores, taxa, comprador, itens, UTMs e Pix copia e cola enquanto aguarda |
+| `resumo_vendas` | Faturamento, ticket médio, conversão, série e produtos que mais venderam no período |
+| `listar_produtos` | Produtos e ofertas, com preço e link do checkout |
+| `buscar_clientes` | Clientes por nome, e-mail ou CPF/CNPJ (exige permissão de clientes) |
+| `ver_saldo` | Saldo disponível, a liberar, em saque e retido (exige permissão de carteira) |
+| `listar_saques` | Histórico de saques (exige permissão de saques) |
+| `criar_cobranca` | Cobrança Pix avulsa, com o código copia e cola (só se autorizado) |
+
+<Note>
+  O MCP **nunca** faz saques nem estornos. Isso continua só no painel.
+</Note>
+
+Cobranças criadas pelo assistente aparecem no painel e na API com a origem `mcp` e disparam os mesmos webhooks das outras cobranças.
+
+## Exemplos de pedidos
+
+```text
+Quanto faturei este mês e qual produto vendeu mais?
+```
+
+```text
+Liste os Pix pendentes de hoje acima de R$ 200.
+```
+
+```text
+Procure a cliente maria@exemplo.com e crie uma cobrança de R$ 97,00
+para "Mentoria avulsa", válida por 24 horas.
+```
+
+## Desconectar
+
+No painel, vá em **Desenvolvedores → Apps de IA**. A lista mostra cada app conectado, quem conectou, o que ele pode fazer e o último uso. Clique em **Desconectar** e o app perde o acesso na hora.
+
+Um app sem uso por 90 dias precisa ser autorizado de novo.
+
+## Limites
+
+- 120 chamadas por minuto por app conectado.
+- 30 cobranças por minuto por pessoa.
