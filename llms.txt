@@ -4,39 +4,39 @@
 
 ## Começando
 
-- [Introdução](https://docs.pixzypay.com/index.md): Visão geral da API v2, base URL, formato e moeda.
-- [Primeiros passos](https://docs.pixzypay.com/primeiros-passos.md): Da chave de API ao primeiro pagamento confirmado por webhook.
-- [Autenticação](https://docs.pixzypay.com/autenticacao.md): Chave pzk_live_ no cabeçalho Authorization; criar, revogar e proteger chaves.
+- [Introdução](https://docs.pixzy.dev/index.md): Visão geral da API v2, base URL, formato e moeda.
+- [Primeiros passos](https://docs.pixzy.dev/primeiros-passos.md): Da chave de API ao primeiro pagamento confirmado por webhook.
+- [Autenticação](https://docs.pixzy.dev/autenticacao.md): Chave pzk_live_ no cabeçalho Authorization; criar, revogar e proteger chaves.
 
 ## Fundamentos
 
-- [Idempotência](https://docs.pixzypay.com/idempotencia.md): Cabeçalho Idempotency-Key obrigatório no POST /charges; 200 com Idempotent-Replayed e 409 idempotency_conflict.
-- [Erros](https://docs.pixzypay.com/codigos-de-erro.md): Formato único de erro e lista de códigos (unauthenticated, validation_failed, charge_rejected, idempotency_conflict, not_found, rate_limited, provider_unavailable).
-- [Paginação](https://docs.pixzypay.com/paginacao.md): Parâmetros page e limit; objeto meta com has_more.
-- [Limite de requisições](https://docs.pixzypay.com/rate-limiting.md): 120 requisições por minuto por chave; 429 com Retry-After.
+- [Idempotência](https://docs.pixzy.dev/idempotencia.md): Cabeçalho Idempotency-Key obrigatório no POST /charges; 200 com Idempotent-Replayed e 409 idempotency_conflict.
+- [Erros](https://docs.pixzy.dev/codigos-de-erro.md): Formato único de erro e lista de códigos (unauthenticated, validation_failed, charge_rejected, idempotency_conflict, not_found, rate_limited, provider_unavailable).
+- [Paginação](https://docs.pixzy.dev/paginacao.md): Parâmetros page e limit; objeto meta com has_more.
+- [Limite de requisições](https://docs.pixzy.dev/rate-limiting.md): 120 requisições por minuto por chave; 429 com Retry-After.
 
 ## Guias
 
-- [Cobranças](https://docs.pixzypay.com/guias/cobrancas.md): O objeto charge, os status, a validade e a origem (api, checkout, panel).
-- [Itens e produtos](https://docs.pixzypay.com/guias/itens-e-produtos.md): items obrigatório, soma igual ao amount, product_id dos produtos ativos.
-- [Origem da venda e metadados](https://docs.pixzypay.com/guias/rastreamento.md): customer.ip, customer.user_agent, tracking (UTMs e IDs de clique) e metadata.
-- [Migrar da v1](https://docs.pixzypay.com/guias/migracao-v1.md): A API v1 (app.pixzy.dev/api, transactions) será descontinuada; diferenças para a v2 (api.pixzy.dev/v1, charges) e checklist de migração.
+- [Cobranças](https://docs.pixzy.dev/guias/cobrancas.md): O objeto charge, os status, a validade e a origem (api, checkout, panel).
+- [Itens e produtos](https://docs.pixzy.dev/guias/itens-e-produtos.md): items obrigatório, soma igual ao amount, product_id dos produtos ativos.
+- [Origem da venda e metadados](https://docs.pixzy.dev/guias/rastreamento.md): customer.ip, customer.user_agent, tracking (UTMs e IDs de clique) e metadata.
+- [Migrar da v1](https://docs.pixzy.dev/guias/migracao-v1.md): A API v1 (app.pixzy.dev/api, transactions) será descontinuada; diferenças para a v2 (api.pixzy.dev/v1, charges) e checklist de migração.
 
 ## Webhooks
 
-- [Webhooks](https://docs.pixzypay.com/webhooks/visao-geral.md): Endpoints cadastrados no painel, cabeçalhos, envelope e como responder.
-- [Eventos](https://docs.pixzypay.com/webhooks/eventos.md): charge.created, charge.paid, charge.expired, charge.refunded e test.ping, com exemplos.
-- [Verificar a assinatura](https://docs.pixzypay.com/webhooks/assinatura.md): Pixzy-Signature t=<unix>,v1=<HMAC-SHA256(segredo, "t.corpo")>, com código em Node.js, PHP e Python.
-- [Entregas e reenvios](https://docs.pixzypay.com/webhooks/entregas.md): 6 tentativas (1 min, 5 min, 30 min, 2 h, 6 h), logs de webhooks e reenvio manual.
+- [Webhooks](https://docs.pixzy.dev/webhooks/visao-geral.md): Endpoints cadastrados no painel, cabeçalhos, envelope e como responder.
+- [Eventos](https://docs.pixzy.dev/webhooks/eventos.md): charge.created, charge.paid, charge.expired, charge.refunded e test.ping, com exemplos.
+- [Verificar a assinatura](https://docs.pixzy.dev/webhooks/assinatura.md): Pixzy-Signature t=<unix>,v1=<HMAC-SHA256(segredo, "t.corpo")>, com código em Node.js, PHP e Python.
+- [Entregas e reenvios](https://docs.pixzy.dev/webhooks/entregas.md): 6 tentativas (1 min, 5 min, 30 min, 2 h, 6 h), logs de webhooks e reenvio manual.
 
 ## Referência da API
 
-- [Criar cobrança](https://docs.pixzypay.com/api-reference/cobrancas/criar.md): POST /charges com method, amount, description, customer, items, tracking, metadata e expires_in.
-- [Listar cobranças](https://docs.pixzypay.com/api-reference/cobrancas/listar.md): GET /charges com filtros status, origin, created_from e created_to.
-- [Consultar cobrança](https://docs.pixzypay.com/api-reference/cobrancas/consultar.md): GET /charges/{id}.
-- [Listar produtos](https://docs.pixzypay.com/api-reference/produtos/listar.md): GET /products, para usar em items[].product_id.
-- [OpenAPI](https://docs.pixzypay.com/openapi.json): Especificação OpenAPI 3.1 da API v2, com os webhooks.
+- [Criar cobrança](https://docs.pixzy.dev/api-reference/cobrancas/criar.md): POST /charges com method, amount, description, customer, items, tracking, metadata e expires_in.
+- [Listar cobranças](https://docs.pixzy.dev/api-reference/cobrancas/listar.md): GET /charges com filtros status, origin, created_from e created_to.
+- [Consultar cobrança](https://docs.pixzy.dev/api-reference/cobrancas/consultar.md): GET /charges/{id}.
+- [Listar produtos](https://docs.pixzy.dev/api-reference/produtos/listar.md): GET /products, para usar em items[].product_id.
+- [OpenAPI](https://docs.pixzy.dev/openapi.json): Especificação OpenAPI 3.1 da API v2, com os webhooks.
 
 ## Extras
 
-- [MCP para Claude, ChatGPT e Codex](https://docs.pixzypay.com/extras/mcp.md): Servidor MCP em https://app.pixzy.dev/mcp com login OAuth; ferramentas listar_vendas, ver_venda, resumo_vendas, listar_produtos, buscar_clientes, ver_saldo, listar_saques e criar_cobranca.
+- [MCP para Claude, ChatGPT e Codex](https://docs.pixzy.dev/extras/mcp.md): Servidor MCP em https://app.pixzy.dev/mcp com login OAuth; ferramentas listar_vendas, ver_venda, resumo_vendas, listar_produtos, buscar_clientes, ver_saldo, listar_saques e criar_cobranca.
